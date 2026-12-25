@@ -42,15 +42,24 @@ const jumlahHistory = el("jumlahHistory");
 const jumlahHariIni = el("jumlahHariIni");
 const jumlahBesok = el("jumlahBesok");
 const jumlahTerlambat = el("jumlahTerlambat");
+const dashTotalJadwal = el("dashTotalJadwal");
+const dashSiapUpload = el("dashSiapUpload");
+const dashIde = el("dashIde");
+const dashHariIni = el("dashHariIni");
+const dashBesok = el("dashBesok");
+const dashTerlambat = el("dashTerlambat");
+const dashTotalHistory = el("dashTotalHistory");
+const dashPersenSiap = el("dashPersenSiap");
+const dashBarSiap = el("dashBarSiap");
+const dashProgress = el("dashProgress");
 const cariJadwal = el("cariJadwal");
 const filterStatus = el("filterStatus");
 const cariHistory = el("cariHistory");
 
-const pesanBackup = el("pesanBackup");
-const btnBackup = el("btnBackup");
-const btnPilihRestore = el("btnPilihRestore");
-const inputRestore = el("inputRestore");
 const toast = el("toast");
+
+const btnMateriSkill = el("btnMateriSkill");
+const skillDokumen = el("skillDokumen");
 
 const dialogUpload = el("dialogUpload");
 const formUpload = el("formUpload");
@@ -71,6 +80,7 @@ let cariKataJadwal = "";
 let filterStatusAktif = "Semua";
 let cariKataHistory = "";
 let timerToast = null;
+let sudahRenderSkill = false;
 
 function bacaData(kunci) {
   try {
@@ -555,192 +565,6 @@ function hapusHistory(id) {
   tampilkanToast("History dihapus.");
 }
 
-function buatBackup() {
-  const paket = {
-    aplikasi: "web-konten-tiktok",
-    versi: 1,
-    dibuat: new Date().toISOString(),
-    jadwalFyp: dataJadwal,
-    historyKonten: dataHistory,
-  };
-
-  try {
-    const blob = new Blob([JSON.stringify(paket, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const tautan = document.createElement("a");
-    tautan.href = url;
-    tautan.download = "backup-konten-tiktok-" + tanggalHariIni() + ".json";
-    document.body.append(tautan);
-    tautan.click();
-    tautan.remove();
-    setTimeout(function () {
-      URL.revokeObjectURL(url);
-    }, 1000);
-    pesanBackup.textContent = "Backup berhasil diunduh: " + tautan.download;
-    tampilkanToast("File backup berhasil diunduh.");
-  } catch (galat) {
-    pesanBackup.textContent = "Gagal membuat file backup.";
-  }
-}
-
-function tanggalValid(nilai) {
-  if (typeof nilai !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(nilai)) return false;
-  const d = new Date(nilai + "T00:00:00");
-  if (Number.isNaN(d.getTime())) return false;
-  const balik =
-    d.getFullYear() +
-    "-" +
-    String(d.getMonth() + 1).padStart(2, "0") +
-    "-" +
-    String(d.getDate()).padStart(2, "0");
-  return balik === nilai;
-}
-
-function jamValid(nilai) {
-  return typeof nilai === "string" && (nilai === "" || /^([01]\d|2[0-3]):[0-5]\d$/.test(nilai));
-}
-
-function teksBersih(nilai, maks) {
-  return typeof nilai === "string" ? nilai.trim().slice(0, maks) : "";
-}
-
-function normalisasiJadwal(mentah) {
-  if (!mentah || typeof mentah !== "object") return null;
-  const judul = teksBersih(mentah.judul, 100);
-  if (!judul || !tanggalValid(mentah.tanggal)) return null;
-
-  return {
-    id: teksBersih(mentah.id, 64) || buatId(),
-    judul: judul,
-    tanggal: mentah.tanggal,
-    jam: jamValid(mentah.jam) ? mentah.jam : "",
-    format: ["Video", "Foto", "Live"].includes(mentah.format) ? mentah.format : "Video",
-    status: mentah.status === "Siap Upload" ? "Siap Upload" : "Ide",
-    catatan: teksBersih(mentah.catatan, 300),
-  };
-}
-
-function normalisasiHistory(mentah) {
-  if (!mentah || typeof mentah !== "object") return null;
-  const judul = teksBersih(mentah.judul, 100);
-  if (!judul || !tanggalValid(mentah.tanggalUpload)) return null;
-
-  return {
-    id: teksBersih(mentah.id, 64) || buatId(),
-    judul: judul,
-    tanggalUpload: mentah.tanggalUpload,
-    linkTiktok: linkAman(mentah.linkTiktok) || "",
-  };
-}
-
-function pastikanIdUnik(daftar) {
-  const terpakai = new Set();
-  for (const item of daftar) {
-    if (!item.id || terpakai.has(item.id)) item.id = buatId();
-    terpakai.add(item.id);
-  }
-  return daftar;
-}
-
-function bacaDataBackup(teks) {
-  let data;
-  try {
-    data = JSON.parse(teks);
-  } catch (galat) {
-    return { galat: "File bukan JSON yang valid." };
-  }
-
-  if (!data || typeof data !== "object") {
-    return { galat: "Isi file backup tidak dikenali." };
-  }
-
-  if (!Array.isArray(data.jadwalFyp) || !Array.isArray(data.historyKonten)) {
-    return { galat: "Struktur backup tidak sesuai (jadwalFyp / historyKonten tidak ditemukan)." };
-  }
-
-  if (data.jadwalFyp.length > 5000 || data.historyKonten.length > 5000) {
-    return { galat: "Isi backup terlalu banyak (maksimal 5000 item per daftar)." };
-  }
-
-  const jadwal = pastikanIdUnik(data.jadwalFyp.map(normalisasiJadwal).filter(Boolean));
-  const history = pastikanIdUnik(data.historyKonten.map(normalisasiHistory).filter(Boolean));
-  const ditolak = data.jadwalFyp.length - jadwal.length + (data.historyKonten.length - history.length);
-
-  return { jadwal: jadwal, history: history, ditolak: ditolak };
-}
-
-async function prosesFileRestore(file) {
-  if (!file) return;
-
-  if (file.size > 2 * 1024 * 1024) {
-    pesanBackup.textContent = "Restore gagal: ukuran file melebihi 2 MB.";
-    return;
-  }
-
-  let teks;
-  try {
-    teks = await file.text();
-  } catch (galat) {
-    pesanBackup.textContent = "Restore gagal: file tidak bisa dibaca.";
-    return;
-  }
-
-  const hasil = bacaDataBackup(teks);
-  if (hasil.galat) {
-    pesanBackup.textContent = "Restore gagal: " + hasil.galat;
-    return;
-  }
-
-  const infoDitolak = hasil.ditolak > 0 ? " (" + hasil.ditolak + " item tidak valid akan dilewati)" : "";
-  const konfirmasi =
-    "Restore akan mengganti data sekarang dengan " +
-    hasil.jadwal.length +
-    " jadwal dan " +
-    hasil.history.length +
-    ' history dari file "' +
-    file.name +
-    '"' +
-    infoDitolak +
-    ". Lanjutkan?";
-
-  if (!window.confirm(konfirmasi)) {
-    pesanBackup.textContent = "Restore dibatalkan.";
-    return;
-  }
-
-  const cadanganJadwal = dataJadwal;
-  const cadanganHistory = dataHistory;
-  dataJadwal = hasil.jadwal;
-  dataHistory = hasil.history;
-
-  if (!simpanData(KUNCI_JADWAL, dataJadwal) || !simpanData(KUNCI_HISTORY, dataHistory)) {
-    dataJadwal = cadanganJadwal;
-    dataHistory = cadanganHistory;
-    simpanData(KUNCI_JADWAL, dataJadwal);
-    simpanData(KUNCI_HISTORY, dataHistory);
-    pesanBackup.textContent = "Restore gagal: " + PESAN_GAGAL_SIMPAN;
-    return;
-  }
-
-  selesaiEditJadwal();
-  tutupFormHistory();
-  resetPencarianJadwal();
-  resetPencarianHistory();
-  renderJadwal();
-  renderHistory();
-
-  const pesan =
-    "Restore berhasil: " +
-    dataJadwal.length +
-    " jadwal, " +
-    dataHistory.length +
-    " history" +
-    (hasil.ditolak > 0 ? ", " + hasil.ditolak + " item tidak valid dilewati" : "") +
-    ".";
-  pesanBackup.textContent = pesan;
-  tampilkanToast(pesan);
-}
-
 function buatKartuJadwal(item) {
   const kartu = buatElemen("article", "kartu");
   const kiri = buatElemen("div", "kartu-kiri");
@@ -803,7 +627,40 @@ function buatKartuJadwal(item) {
   return kartu;
 }
 
+function perbaruiDashboard() {
+  const hariIni = tanggalHariIni();
+  const besok = tambahHari(hariIni, 1);
+  let siapUpload = 0;
+  let ide = 0;
+  let jmlHariIni = 0;
+  let jmlBesok = 0;
+  let jmlTerlambat = 0;
+
+  for (const item of dataJadwal) {
+    if ((item.status || "Ide") === "Siap Upload") siapUpload++;
+    else ide++;
+
+    if (item.tanggal === hariIni) jmlHariIni++;
+    else if (item.tanggal === besok) jmlBesok++;
+    else if (item.tanggal && item.tanggal < hariIni) jmlTerlambat++;
+  }
+
+  dashTotalJadwal.textContent = String(dataJadwal.length);
+  dashSiapUpload.textContent = String(siapUpload);
+  dashIde.textContent = String(ide);
+  dashHariIni.textContent = String(jmlHariIni);
+  dashBesok.textContent = String(jmlBesok);
+  dashTerlambat.textContent = String(jmlTerlambat);
+  dashTotalHistory.textContent = String(dataHistory.length);
+
+  const persenSiap = dataJadwal.length ? Math.round((siapUpload / dataJadwal.length) * 100) : 0;
+  dashPersenSiap.textContent = persenSiap + "%";
+  dashBarSiap.style.width = persenSiap + "%";
+  dashProgress.setAttribute("aria-valuenow", String(persenSiap));
+}
+
 function renderJadwal() {
+  perbaruiDashboard();
   daftarJadwal.replaceChildren();
 
   const hariIni = tanggalHariIni();
@@ -903,6 +760,7 @@ function buatKartuHistory(item) {
 }
 
 function renderHistory() {
+  perbaruiDashboard();
   daftarHistory.replaceChildren();
 
   const kata = cariKataHistory.trim().toLowerCase();
@@ -1007,17 +865,259 @@ cariHistory.addEventListener("input", function () {
   renderHistory();
 });
 
-btnBackup.addEventListener("click", buatBackup);
+function formatTeksSkill(induk, teks) {
+  let sisa = teks;
+  while (sisa.length > 0) {
+    const posKode = sisa.indexOf("`");
+    const posTebal = sisa.indexOf("**");
+    let posisi = -1;
+    let jenis = "";
+    if (posKode !== -1 && (posTebal === -1 || posKode < posTebal)) {
+      posisi = posKode;
+      jenis = "kode";
+    } else if (posTebal !== -1) {
+      posisi = posTebal;
+      jenis = "tebal";
+    }
+    if (posisi === -1) {
+      induk.append(document.createTextNode(sisa));
+      return;
+    }
+    if (posisi > 0) induk.append(document.createTextNode(sisa.slice(0, posisi)));
+    if (jenis === "kode") {
+      const tutup = sisa.indexOf("`", posisi + 1);
+      if (tutup === -1) {
+        induk.append(document.createTextNode(sisa.slice(posisi)));
+        return;
+      }
+      induk.append(buatElemen("code", "", sisa.slice(posisi + 1, tutup)));
+      sisa = sisa.slice(tutup + 1);
+    } else {
+      const tutup = sisa.indexOf("**", posisi + 2);
+      if (tutup === -1) {
+        induk.append(document.createTextNode(sisa.slice(posisi)));
+        return;
+      }
+      const tebal = document.createElement("strong");
+      formatTeksSkill(tebal, sisa.slice(posisi + 2, tutup));
+      induk.append(tebal);
+      sisa = sisa.slice(tutup + 2);
+    }
+  }
+}
 
-btnPilihRestore.addEventListener("click", function () {
-  inputRestore.click();
-});
+function salinCadanganSkill(teks, berhasil, gagal) {
+  const area = document.createElement("textarea");
+  area.value = teks;
+  area.setAttribute("readonly", "");
+  area.style.position = "fixed";
+  area.style.top = "-9999px";
+  area.style.opacity = "0";
+  document.body.append(area);
+  area.select();
+  let ok = false;
+  try {
+    ok = document.execCommand("copy");
+  } catch (galat) {
+    ok = false;
+  }
+  area.remove();
+  if (ok) berhasil();
+  else gagal();
+}
 
-inputRestore.addEventListener("change", function () {
-  const file = inputRestore.files && inputRestore.files[0];
-  prosesFileRestore(file).finally(function () {
-    inputRestore.value = "";
+function salinTeksSkill(teks, tombol) {
+  const berhasil = function () {
+    tombol.textContent = "Tersalin";
+    setTimeout(function () {
+      if (tombol.isConnected) tombol.textContent = "Salin";
+    }, 1600);
+  };
+  const gagal = function () {
+    tampilkanToast("Gagal menyalin kode.");
+  };
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(teks).then(berhasil).catch(function () {
+      salinCadanganSkill(teks, berhasil, gagal);
+    });
+  } else {
+    salinCadanganSkill(teks, berhasil, gagal);
+  }
+}
+
+function buatBlokKodeSkill(teksKode, bahasa, label) {
+  const barisKode = teksKode.split("\n");
+  const namaLabel = label || (bahasa === "bash" ? "Perintah bash" : bahasa) || "kode";
+  const lipat = barisKode.length > 12;
+  const wadah = document.createElement(lipat ? "details" : "div");
+  wadah.className = "skill-kode" + (lipat ? " skill-kode-lipat" : "");
+  const tombol = buatElemen("button", "skill-salin", "Salin");
+  tombol.type = "button";
+  tombol.setAttribute("aria-label", "Salin kode " + namaLabel);
+  tombol.addEventListener("click", function () {
+    salinTeksSkill(teksKode, tombol);
   });
+  const pra = document.createElement("pre");
+  const kode = document.createElement("code");
+  kode.textContent = teksKode;
+  pra.append(kode);
+  if (lipat) {
+    const kepala = document.createElement("summary");
+    kepala.append(
+      buatElemen("span", "skill-kode-nama", namaLabel),
+      buatElemen("span", "skill-kode-info", (bahasa ? bahasa + " · " : "") + barisKode.length + " baris")
+    );
+    const isi = buatElemen("div", "skill-kode-isi");
+    const alat = buatElemen("div", "skill-kode-alat");
+    alat.append(tombol);
+    isi.append(alat, pra);
+    wadah.append(kepala, isi);
+  } else {
+    const kepala = buatElemen("div", "skill-kode-kepala");
+    kepala.append(buatElemen("span", "skill-kode-nama", namaLabel), tombol);
+    wadah.append(kepala, pra);
+  }
+  return wadah;
+}
+
+function renderMateriSkill() {
+  if (sudahRenderSkill) return;
+  sudahRenderSkill = true;
+  skillDokumen.textContent = "";
+  const sumber = typeof window.MATERI_SKILL_MD === "string" ? window.MATERI_SKILL_MD : "";
+  if (!sumber.trim()) {
+    skillDokumen.append(buatElemen("p", "skill-kosong", "Materi skill.md belum tersedia."));
+    return;
+  }
+  const baris = sumber.replace(/\r\n/g, "\n").split("\n");
+  let mulai = 0;
+  if (baris[0] && baris[0].trim() === "---") {
+    let tutup = -1;
+    for (let i = 1; i < baris.length; i++) {
+      if (baris[i].trim() === "---") {
+        tutup = i;
+        break;
+      }
+    }
+    if (tutup !== -1) {
+      const info = buatElemen("div", "skill-frontmatter");
+      for (let i = 1; i < tutup; i++) {
+        const posTitik = baris[i].indexOf(":");
+        if (posTitik === -1) continue;
+        const kunci = baris[i].slice(0, posTitik).trim();
+        const nilai = baris[i].slice(posTitik + 1).trim();
+        if (!kunci) continue;
+        const barisInfo = buatElemen("div", "skill-fm-baris");
+        const nilaiEl = buatElemen(kunci === "name" ? "code" : "p", "skill-fm-nilai");
+        formatTeksSkill(nilaiEl, nilai);
+        barisInfo.append(buatElemen("span", "skill-fm-kunci", kunci), nilaiEl);
+        info.append(barisInfo);
+      }
+      skillDokumen.append(info);
+      mulai = tutup + 1;
+    }
+  }
+  let paragraf = [];
+  let daftar = null;
+  let namaFileKode = "";
+  const tutupParagraf = function () {
+    if (!paragraf.length) return;
+    const p = document.createElement("p");
+    formatTeksSkill(p, paragraf.join(" "));
+    skillDokumen.append(p);
+    paragraf = [];
+  };
+  for (let i = mulai; i < baris.length; i++) {
+    const isi = baris[i];
+    const rapi = isi.trim();
+    if (!rapi) {
+      tutupParagraf();
+      daftar = null;
+      continue;
+    }
+    const pagar = rapi.match(/^(`{3,}|~{3,})\s*([A-Za-z0-9_+-]*)\s*$/);
+    if (pagar) {
+      tutupParagraf();
+      daftar = null;
+      const penanda = pagar[1][0];
+      const bahasa = pagar[2] || "";
+      const kodeBaris = [];
+      let j = i + 1;
+      while (j < baris.length) {
+        const calon = baris[j].trim();
+        if (calon.length >= 3 && calon === calon[0].repeat(calon.length) && calon[0] === penanda) break;
+        kodeBaris.push(baris[j]);
+        j++;
+      }
+      skillDokumen.append(buatBlokKodeSkill(kodeBaris.join("\n"), bahasa, namaFileKode));
+      namaFileKode = "";
+      i = j;
+      continue;
+    }
+    const judul = isi.match(/^(#{1,6})\s+(.*)$/);
+    if (judul) {
+      tutupParagraf();
+      daftar = null;
+      const tingkat = Math.min(judul[1].length + 3, 6);
+      const node = document.createElement("h" + tingkat);
+      formatTeksSkill(node, judul[2]);
+      const fileCocok = judul[2].trim().match(/^FILE:\s*(.+)$/i);
+      namaFileKode = fileCocok ? fileCocok[1].trim() : "";
+      skillDokumen.append(node);
+      continue;
+    }
+    if (rapi === "---" || rapi === "***") {
+      tutupParagraf();
+      daftar = null;
+      namaFileKode = "";
+      skillDokumen.append(document.createElement("hr"));
+      continue;
+    }
+    const kutip = isi.match(/^>\s?(.*)$/);
+    if (kutip) {
+      tutupParagraf();
+      daftar = null;
+      const blok = document.createElement("blockquote");
+      formatTeksSkill(blok, kutip[1]);
+      skillDokumen.append(blok);
+      continue;
+    }
+    const poin = isi.match(/^\s*[-*]\s+(.*)$/);
+    if (poin) {
+      tutupParagraf();
+      if (!daftar || daftar.tagName !== "UL") {
+        daftar = document.createElement("ul");
+        skillDokumen.append(daftar);
+      }
+      const li = document.createElement("li");
+      formatTeksSkill(li, poin[1]);
+      daftar.append(li);
+      continue;
+    }
+    const nomor = isi.match(/^\s*\d+\.\s+(.*)$/);
+    if (nomor) {
+      tutupParagraf();
+      if (!daftar || daftar.tagName !== "OL") {
+        daftar = document.createElement("ol");
+        skillDokumen.append(daftar);
+      }
+      const li = document.createElement("li");
+      formatTeksSkill(li, nomor[1]);
+      daftar.append(li);
+      continue;
+    }
+    if (daftar) daftar = null;
+    paragraf.push(rapi);
+  }
+  tutupParagraf();
+}
+
+btnMateriSkill.addEventListener("click", function () {
+  const akanBuka = skillDokumen.hidden;
+  if (akanBuka) renderMateriSkill();
+  skillDokumen.hidden = !akanBuka;
+  btnMateriSkill.setAttribute("aria-expanded", String(akanBuka));
+  btnMateriSkill.textContent = akanBuka ? "Tutup Materi Skill" : "Baca Materi Skill";
 });
 
 inputTanggal.value = tanggalHariIni();

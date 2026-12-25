@@ -22,9 +22,10 @@
     </div>
 
     <nav class="menu" aria-label="Menu utama">
-      <button type="button" class="menu-item aktif" data-halaman="jadwal">Jadwal FYP</button>
+      <button type="button" class="menu-item aktif" data-halaman="dashboard">Dashboard</button>
+      <button type="button" class="menu-item" data-halaman="jadwal">Jadwal FYP</button>
       <button type="button" class="menu-item" data-halaman="history">History</button>
-      <button type="button" class="menu-item" data-halaman="backup">Backup &amp; Restore</button>
+      <button type="button" class="menu-item" data-halaman="panduan">Panduan</button>
     </nav>
 
     <p class="sidebar-foot">Data tersimpan di browser ini</p>
@@ -36,7 +37,104 @@
   </header>
 
   <main class="konten">
-    <section class="halaman aktif" id="halaman-jadwal">
+    <section class="halaman aktif" id="halaman-dashboard">
+      <div class="halaman-header">
+        <h2>Dashboard</h2>
+        <p>Ringkasan aktivitas konten TikTok-mu dalam satu tampilan.</p>
+      </div>
+
+      <div class="dash-grup">
+        <div class="dash-grup-header">
+          <h3>Prioritas Hari Ini</h3>
+          <p>Konten yang butuh perhatian dalam waktu dekat.</p>
+        </div>
+        <div class="dash-prioritas">
+          <div class="stat-card stat-utama">
+            <span class="stat-label">Hari Ini</span>
+            <strong id="dashHariIni">0</strong>
+            <p class="stat-ket">konten dijadwalkan tayang hari ini</p>
+          </div>
+          <div class="stat-card">
+            <span class="stat-label">Besok</span>
+            <strong id="dashBesok">0</strong>
+            <p class="stat-ket">konten dijadwalkan tayang besok</p>
+          </div>
+          <div class="stat-card stat-sorot">
+            <span class="stat-label">Terlambat</span>
+            <strong id="dashTerlambat">0</strong>
+            <p class="stat-ket">lewat jadwal dan belum ditandai upload</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="dash-grup">
+        <div class="dash-grup-header">
+          <h3>Ringkasan Konten</h3>
+          <p>Stok ide, kesiapan upload, dan arsip yang sudah tayang.</p>
+        </div>
+        <div class="dash-statistik">
+          <div class="stat-card stat-kecil">
+            <span class="stat-label">Total Jadwal</span>
+            <strong id="dashTotalJadwal">0</strong>
+            <p class="stat-ket">semua rencana konten</p>
+          </div>
+          <div class="stat-card stat-kecil">
+            <span class="stat-label">Siap Upload</span>
+            <strong id="dashSiapUpload">0</strong>
+            <p class="stat-ket">konten siap tayang</p>
+          </div>
+          <div class="stat-card stat-kecil">
+            <span class="stat-label">Ide</span>
+            <strong id="dashIde">0</strong>
+            <p class="stat-ket">masih tahap konsep</p>
+          </div>
+          <div class="stat-card stat-kecil">
+            <span class="stat-label">Total History</span>
+            <strong id="dashTotalHistory">0</strong>
+            <p class="stat-ket">konten sudah tayang</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="card dash-progress-card">
+        <div class="dash-progress-head">
+          <div>
+            <h3>Kesiapan Upload</h3>
+            <p>Persentase jadwal yang sudah berstatus Siap Upload.</p>
+          </div>
+          <strong id="dashPersenSiap">0%</strong>
+        </div>
+        <div class="progress" id="dashProgress" role="progressbar" aria-label="Kesiapan upload" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+          <span id="dashBarSiap"></span>
+        </div>
+      </div>
+    </section>
+
+    <section class="halaman" id="halaman-panduan">
+      <div class="halaman-header">
+        <h2>Panduan</h2>
+        <p>Materi skill.md milikmu: panduan membuat video edukasi vertikal 9:16 bergaya Minecraft-inspired voxel 3D dengan karakter tetap Jeson, lengkap dengan kode tiap berkas.</p>
+      </div>
+
+      <div class="materi-stack">
+        <article class="card skill-card" id="kartuMateriSkill">
+          <h3>Materi Skill Saya</h3>
+          <p class="skill-desc">Seluruh isi skill.md tersedia di bawah. Blok kode panjang bisa dibuka per berkas dan disalin.</p>
+          <div class="skill-meta" aria-label="Detail materi skill">
+            <span class="skill-chip">skill.md</span>
+            <span class="skill-chip">13 berkas kode</span>
+            <span class="skill-chip">15 blok kode</span>
+          </div>
+          <div class="skill-aksi">
+            <button type="button" class="btn btn-primary btn-kecil" id="btnMateriSkill" aria-expanded="false" aria-controls="skillDokumen">Baca Materi Skill</button>
+            <a class="btn btn-ghost btn-kecil" href="skill.md" download="skill.md">Unduh skill.md</a>
+          </div>
+          <div class="skill-dokumen" id="skillDokumen" hidden></div>
+        </article>
+      </div>
+    </section>
+
+    <section class="halaman" id="halaman-jadwal">
       <div class="halaman-header">
         <h2>Jadwal FYP</h2>
         <p>Rencanakan konten TikTok-mu, lalu tandai sudah upload kalau sudah tayang.</p>
@@ -165,29 +263,6 @@
       <div class="daftar" id="daftarHistory"></div>
     </section>
 
-    <section class="halaman" id="halaman-backup">
-      <div class="halaman-header">
-        <h2>Backup &amp; Restore</h2>
-        <p>Simpan cadangan jadwal dan history ke file, atau pulihkan dari file backup.</p>
-      </div>
-
-      <p class="pesan-sukses" id="pesanBackup" role="status"></p>
-
-      <div class="grid-backup">
-        <div class="card backup-card">
-          <h3>Backup</h3>
-          <p>Unduh semua jadwal dan history sebagai satu file JSON. Simpan file ini di tempat aman.</p>
-          <button type="button" class="btn btn-primary" id="btnBackup">Unduh Backup (.json)</button>
-        </div>
-
-        <div class="card backup-card">
-          <h3>Restore</h3>
-          <p>Pilih file backup untuk memuat ulang data. Data yang ada saat ini akan diganti setelah kamu konfirmasi.</p>
-          <input type="file" id="inputRestore" accept=".json,application/json" hidden>
-          <button type="button" class="btn btn-ghost" id="btnPilihRestore">Pilih File Backup</button>
-        </div>
-      </div>
-    </section>
   </main>
 
   <dialog class="dialog" id="dialogUpload">
@@ -215,6 +290,7 @@
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
+  <script src="materi-skill.js"></script>
   <script src="script.js"></script>
 </body>
 </html>
