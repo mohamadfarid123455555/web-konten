@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Jadwal &amp; History Konten TikTok</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="overlay" id="overlay"></div>
+
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-header">
+      <div class="brand">
+        <span class="brand-mark">KT</span>
+        <div>
+          <h1>Konten TikTok</h1>
+          <p>Jadwal &amp; History</p>
+        </div>
+      </div>
+      <button type="button" class="btn-close" id="btnTutupSidebar" aria-label="Tutup menu">&times;</button>
+    </div>
+
+    <nav class="menu" aria-label="Menu utama">
+      <button type="button" class="menu-item aktif" data-halaman="jadwal">Jadwal FYP</button>
+      <button type="button" class="menu-item" data-halaman="history">History</button>
+      <button type="button" class="menu-item" data-halaman="backup">Backup &amp; Restore</button>
+    </nav>
+
+    <p class="sidebar-foot">Data tersimpan di browser ini</p>
+  </aside>
+
+  <header class="topbar">
+    <button type="button" class="btn-menu" id="btnMenu" aria-label="Buka menu">&#9776;</button>
+    <span class="topbar-title">Konten TikTok</span>
+  </header>
+
+  <main class="konten">
+    <section class="halaman aktif" id="halaman-jadwal">
+      <div class="halaman-header">
+        <h2>Jadwal FYP</h2>
+        <p>Rencanakan konten TikTok-mu, lalu tandai sudah upload kalau sudah tayang.</p>
+      </div>
+
+      <div class="ringkasan" aria-label="Ringkasan jadwal">
+        <div class="ringkasan-item">
+          <span>Hari ini</span>
+          <strong id="jumlahHariIni">0</strong>
+        </div>
+        <div class="ringkasan-item">
+          <span>Besok</span>
+          <strong id="jumlahBesok">0</strong>
+        </div>
+        <div class="ringkasan-item">
+          <span>Terlambat</span>
+          <strong id="jumlahTerlambat">0</strong>
+        </div>
+      </div>
+
+      <form class="card form-card" id="formJadwal" novalidate>
+        <h3 id="judulFormJadwal">Tambah Konten</h3>
+
+        <div class="field">
+          <label for="inputJudul">Judul / ide konten <span class="wajib">*</span></label>
+          <input type="text" id="inputJudul" name="judul" maxlength="100" placeholder="Contoh: Tips editing CapCut untuk pemula" required>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="inputTanggal">Tanggal tayang <span class="wajib">*</span></label>
+            <input type="date" id="inputTanggal" name="tanggal" required>
+          </div>
+          <div class="field">
+            <label for="inputJam">Jam tayang</label>
+            <input type="time" id="inputJam" name="jam">
+          </div>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="inputFormat">Format</label>
+            <select id="inputFormat" name="format">
+              <option value="Video">Video</option>
+              <option value="Foto">Foto (carousel)</option>
+              <option value="Live">Live</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="inputStatus">Status</label>
+            <select id="inputStatus" name="status">
+              <option value="Ide">Ide</option>
+              <option value="Siap Upload">Siap Upload</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="inputCatatan">Catatan <span class="opsional">(opsional)</span></label>
+          <textarea id="inputCatatan" name="catatan" rows="2" maxlength="300" placeholder="Hook, hashtag, sound, dll."></textarea>
+        </div>
+
+        <p class="pesan-error" id="errorJadwal" role="alert"></p>
+        <div class="form-aksi">
+          <button type="submit" class="btn btn-primary" id="btnSimpanJadwal">Simpan Jadwal</button>
+          <button type="button" class="btn btn-ghost" id="btnBatalEdit" hidden>Batal Edit</button>
+        </div>
+      </form>
+
+      <div class="daftar-header">
+        <h3>Daftar Jadwal</h3>
+        <span class="jumlah" id="jumlahJadwal">0 konten</span>
+      </div>
+      <div class="alat">
+        <input type="search" id="cariJadwal" placeholder="Cari judul atau catatan..." aria-label="Cari jadwal">
+        <select id="filterStatus" aria-label="Filter status">
+          <option value="Semua">Semua status</option>
+          <option value="Ide">Ide</option>
+          <option value="Siap Upload">Siap Upload</option>
+        </select>
+      </div>
+      <div class="daftar" id="daftarJadwal"></div>
+    </section>
+
+    <section class="halaman" id="halaman-history">
+      <div class="halaman-header">
+        <h2>History Konten</h2>
+        <p>Arsip konten TikTok yang sudah kamu upload.</p>
+      </div>
+
+      <button type="button" class="btn btn-primary" id="btnTambahManual">+ Tambah Manual</button>
+
+      <form class="card form-card" id="formHistory" hidden novalidate>
+        <h3 id="judulFormHistory">Tambah Konten Lama</h3>
+
+        <div class="field">
+          <label for="inputJudulHistory">Judul konten <span class="wajib">*</span></label>
+          <input type="text" id="inputJudulHistory" maxlength="100" placeholder="Judul video yang sudah kamu upload" required>
+        </div>
+
+        <div class="field-row">
+          <div class="field">
+            <label for="inputTglHistory">Tanggal upload <span class="wajib">*</span></label>
+            <input type="date" id="inputTglHistory" required>
+          </div>
+          <div class="field">
+            <label for="inputLinkHistory">Link TikTok <span class="opsional">(opsional)</span></label>
+            <input type="url" id="inputLinkHistory" placeholder="https://www.tiktok.com/@akun/video/...">
+          </div>
+        </div>
+
+        <p class="pesan-error" id="errorHistory" role="alert"></p>
+        <div class="form-aksi">
+          <button type="submit" class="btn btn-primary" id="btnSimpanHistory">Simpan</button>
+          <button type="button" class="btn btn-ghost" id="btnBatalHistory">Batal</button>
+        </div>
+      </form>
+
+      <div class="daftar-header">
+        <h3>Daftar History</h3>
+        <span class="jumlah" id="jumlahHistory">0 konten</span>
+      </div>
+      <div class="alat">
+        <input type="search" id="cariHistory" placeholder="Cari judul konten..." aria-label="Cari history">
+      </div>
+      <div class="daftar" id="daftarHistory"></div>
+    </section>
+
+    <section class="halaman" id="halaman-backup">
+      <div class="halaman-header">
+        <h2>Backup &amp; Restore</h2>
+        <p>Simpan cadangan jadwal dan history ke file, atau pulihkan dari file backup.</p>
+      </div>
+
+      <p class="pesan-sukses" id="pesanBackup" role="status"></p>
+
+      <div class="grid-backup">
+        <div class="card backup-card">
+          <h3>Backup</h3>
+          <p>Unduh semua jadwal dan history sebagai satu file JSON. Simpan file ini di tempat aman.</p>
+          <button type="button" class="btn btn-primary" id="btnBackup">Unduh Backup (.json)</button>
+        </div>
+
+        <div class="card backup-card">
+          <h3>Restore</h3>
+          <p>Pilih file backup untuk memuat ulang data. Data yang ada saat ini akan diganti setelah kamu konfirmasi.</p>
+          <input type="file" id="inputRestore" accept=".json,application/json" hidden>
+          <button type="button" class="btn btn-ghost" id="btnPilihRestore">Pilih File Backup</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="dialog" id="dialogUpload">
+    <form id="formUpload" novalidate>
+      <h3>Sudah Upload?</h3>
+      <p class="dialog-info">Konten: <strong id="uploadJudul"></strong></p>
+
+      <div class="field">
+        <label for="inputLinkUpload">Link TikTok <span class="opsional">(opsional)</span></label>
+        <input type="url" id="inputLinkUpload" placeholder="https://www.tiktok.com/@akun/video/...">
+      </div>
+
+      <div class="field">
+        <label for="inputTglUpload">Tanggal upload <span class="wajib">*</span></label>
+        <input type="date" id="inputTglUpload" required>
+      </div>
+
+      <p class="pesan-error" id="errorUpload" role="alert"></p>
+      <div class="form-aksi">
+        <button type="submit" class="btn btn-primary">Simpan ke History</button>
+        <button type="button" class="btn btn-ghost" id="btnBatalUpload">Batal</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
