@@ -2,6 +2,8 @@
 
 const KUNCI_JADWAL = "jadwalFyp";
 const KUNCI_HISTORY = "historyKonten";
+const KUNCI_CHECKLIST = "checklistFyp";
+const KUNCI_SKILL_MD = "materiSkillMd";
 
 const PESAN_GAGAL_SIMPAN = "Gagal menyimpan. Penyimpanan browser mungkin penuh atau diblokir.";
 const PESAN_LINK = "Link TikTok tidak valid. Awali dengan http:// atau https://";
@@ -58,8 +60,21 @@ const cariHistory = el("cariHistory");
 
 const toast = el("toast");
 
+const checklistFyp = el("checklistFyp");
+const checklistTeks = el("checklistTeks");
+const checklistBar = el("checklistBar");
+const checklistProgress = el("checklistProgress");
+const btnResetChecklist = el("btnResetChecklist");
+const itemChecklist = checklistFyp ? Array.from(checklistFyp.querySelectorAll('input[type="checkbox"]')) : [];
 const btnMateriSkill = el("btnMateriSkill");
 const skillDokumen = el("skillDokumen");
+const inputUploadSkill = el("inputUploadSkill");
+const inputNamaFileSkill = el("inputNamaFileSkill");
+const btnUnduhSkill = el("btnUnduhSkill");
+const fileTerpilih = el("fileTerpilih");
+const fileTerpilihNama = el("fileTerpilihNama");
+const fileTerpilihMeta = el("fileTerpilihMeta");
+const fileTerpilihStatus = el("fileTerpilihStatus");
 
 const dialogUpload = el("dialogUpload");
 const formUpload = el("formUpload");
@@ -865,6 +880,72 @@ cariHistory.addEventListener("input", function () {
   renderHistory();
 });
 
+function simpanChecklist() {
+  const tercentang = itemChecklist
+    .filter(function (kotak) {
+      return kotak.checked;
+    })
+    .map(function (kotak) {
+      return kotak.value;
+    });
+  const berhasil = simpanData(KUNCI_CHECKLIST, tercentang);
+  if (!berhasil) tampilkanToast(PESAN_GAGAL_SIMPAN);
+  return berhasil;
+}
+
+function perbaruiChecklist() {
+  if (!checklistFyp || !checklistTeks) return;
+  let selesai = 0;
+  for (const kotak of itemChecklist) {
+    if (kotak.checked) selesai++;
+    const label = kotak.closest(".checklist-item");
+    if (label) label.classList.toggle("selesai", kotak.checked);
+  }
+  checklistTeks.textContent = selesai + " dari " + itemChecklist.length + " selesai";
+  if (checklistProgress) {
+    checklistProgress.setAttribute("aria-valuenow", String(selesai));
+    checklistProgress.setAttribute("aria-valuemax", String(itemChecklist.length));
+  }
+  if (checklistBar) {
+    checklistBar.style.width = itemChecklist.length
+      ? (selesai / itemChecklist.length) * 100 + "%"
+      : "0%";
+  }
+}
+
+function muatChecklist() {
+  const tersimpan = bacaData(KUNCI_CHECKLIST);
+  for (const kotak of itemChecklist) {
+    kotak.checked = tersimpan.includes(kotak.value);
+  }
+  perbaruiChecklist();
+}
+
+if (checklistFyp) {
+  checklistFyp.addEventListener("change", function (e) {
+    const kotak = e.target;
+    if (!kotak || kotak.type !== "checkbox") return;
+    if (!simpanChecklist()) {
+      kotak.checked = !kotak.checked;
+      return;
+    }
+    perbaruiChecklist();
+    if (kotak.checked && itemChecklist.every(function (item) { return item.checked; })) {
+      tampilkanToast("Checklist selesai. Konten siap diupload.");
+    }
+  });
+}
+
+if (btnResetChecklist) {
+  btnResetChecklist.addEventListener("click", function () {
+    if (!window.confirm("Reset semua centang checklist?")) return;
+    for (const kotak of itemChecklist) kotak.checked = false;
+    simpanChecklist();
+    perbaruiChecklist();
+    tampilkanToast("Checklist direset.");
+  });
+}
+
 function formatTeksSkill(induk, teks) {
   let sisa = teks;
   while (sisa.length > 0) {
@@ -980,11 +1061,33 @@ function buatBlokKodeSkill(teksKode, bahasa, label) {
   return wadah;
 }
 
+function ambilMateriSkill() {
+  const mentah = localStorage.getItem(KUNCI_SKILL_MD);
+  if (mentah) {
+    try {
+      return JSON.parse(mentah);
+    } catch (e) {
+      return mentah;
+    }
+  }
+  return typeof window.MATERI_SKILL_MD === "string" ? window.MATERI_SKILL_MD : "";
+}
+
+function perbaruiLinkUnduhSkill(teks) {
+  if (!btnUnduhSkill) return;
+  if (btnUnduhSkill.href.startsWith("blob:")) {
+    URL.revokeObjectURL(btnUnduhSkill.href);
+  }
+  const blob = new Blob([teks], { type: "text/markdown" });
+  btnUnduhSkill.href = URL.createObjectURL(blob);
+}
+
 function renderMateriSkill() {
   if (sudahRenderSkill) return;
   sudahRenderSkill = true;
   skillDokumen.textContent = "";
-  const sumber = typeof window.MATERI_SKILL_MD === "string" ? window.MATERI_SKILL_MD : "";
+  const sumber = ambilMateriSkill();
+  perbaruiLinkUnduhSkill(sumber);
   if (!sumber.trim()) {
     skillDokumen.append(buatElemen("p", "skill-kosong", "Materi skill.md belum tersedia."));
     return;
@@ -1120,6 +1223,62 @@ btnMateriSkill.addEventListener("click", function () {
   btnMateriSkill.textContent = akanBuka ? "Tutup Materi Skill" : "Baca Materi Skill";
 });
 
+if (inputUploadSkill) {
+  inputUploadSkill.addEventListener("change", function (e) {
+    const file = e.target.files[0];
+    if (!file) {
+      if (inputNamaFileSkill) inputNamaFileSkill.value = "";
+      if (fileTerpilih) fileTerpilih.hidden = true;
+      return;
+    }
+
+    if (inputNamaFileSkill) inputNamaFileSkill.value = file.name;
+    if (fileTerpilihNama) fileTerpilihNama.textContent = file.name;
+    if (fileTerpilihMeta) {
+      fileTerpilihMeta.textContent = formatUkuran(file.size) + " · " + (file.type || "tanpa tipe");
+    }
+    if (fileTerpilihStatus) fileTerpilihStatus.textContent = "Siap diunggah";
+    if (fileTerpilih) fileTerpilih.hidden = false;
+
+    const reader = new FileReader();
+    reader.onload = function (event) {
+      const teks = event.target.result;
+      if (simpanData(KUNCI_SKILL_MD, teks)) {
+        sudahRenderSkill = false;
+        if (skillDokumen && !skillDokumen.hidden) {
+          renderMateriSkill();
+        } else {
+          perbaruiLinkUnduhSkill(teks);
+        }
+        if (fileTerpilihStatus) fileTerpilihStatus.textContent = "Tersimpan";
+        tampilkanToast("skill.md diperbarui.");
+      } else {
+        if (fileTerpilihStatus) fileTerpilihStatus.textContent = "Gagal menyimpan";
+        tampilkanToast(PESAN_GAGAL_SIMPAN);
+      }
+    };
+    reader.onerror = function () {
+      if (fileTerpilihStatus) fileTerpilihStatus.textContent = "Gagal dibaca";
+      tampilkanToast("Gagal membaca file.");
+    };
+    reader.readAsText(file);
+  });
+}
+
+function formatUkuran(bytes) {
+  if (!bytes && bytes !== 0) return "-";
+  const ukuran = ["B", "KB", "MB", "GB"];
+  let i = 0;
+  let n = bytes;
+  while (n >= 1024 && i < ukuran.length - 1) {
+    n /= 1024;
+    i++;
+  }
+  return n.toFixed(i === 0 ? 0 : 2) + " " + ukuran[i];
+}
+
 inputTanggal.value = tanggalHariIni();
+muatChecklist();
 renderJadwal();
 renderHistory();
+perbaruiLinkUnduhSkill(ambilMateriSkill());

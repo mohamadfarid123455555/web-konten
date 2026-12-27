@@ -1,4 +1,4 @@
-:root {
+  :root {
   --hitam: #03060a;
   --hitam-2: #070c13;
   --hitam-3: #0b1320;
@@ -925,6 +925,12 @@ textarea:focus {
   height: 10px;
 }
 
+.card-transparan {
+  background: transparent;
+  border: 1px dashed var(--garis-kuat);
+  box-shadow: none;
+}
+
 .materi-stack {
   display: flex;
   flex-direction: column;
@@ -979,12 +985,95 @@ textarea:focus {
   color: var(--biru-muda);
 }
 
+.field-file-skill {
+  margin-top: 12px;
+}
+
+.file-skill-nama {
+  cursor: default;
+  font-family: ui-monospace, SFMono-Regular, Consolas, "Liberation Mono", monospace;
+  font-size: 0.86rem;
+}
+
+.file-skill-nama:focus {
+  border-color: #17293d;
+  background: #04080e;
+  box-shadow: none;
+}
+
 .skill-aksi {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: 10px;
   margin-top: 14px;
+}
+
+.file-terpilih[hidden] {
+  display: none !important;
+}
+
+.file-terpilih {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 14px;
+  padding: 12px 14px;
+  border: 1px solid var(--garis);
+  border-left: 3px solid var(--biru-terang);
+  border-radius: 8px;
+  background: rgba(0, 168, 255, 0.06);
+  box-shadow: 0 0 12px rgba(0, 168, 255, 0.08);
+}
+
+.file-terpilih-ikon {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  border: 1px solid var(--garis-kuat);
+  border-radius: 8px;
+  background: rgba(0, 168, 255, 0.1);
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.05em;
+  color: var(--biru-muda);
+  text-shadow: 0 0 10px rgba(0, 168, 255, 0.5);
+}
+
+.file-terpilih-info {
+  flex: 1 1 120px;
+  min-width: 0;
+}
+
+.file-terpilih-nama {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--teks);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.file-terpilih-meta {
+  margin-top: 3px;
+  font-size: 0.74rem;
+  color: var(--teks-redup);
+}
+
+.file-terpilih-status {
+  flex-shrink: 0;
+  padding: 4px 10px;
+  border: 1px solid rgba(0, 168, 255, 0.35);
+  border-radius: 999px;
+  background: rgba(0, 168, 255, 0.1);
+  font-size: 0.7rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--biru-muda);
+  white-space: nowrap;
 }
 
 .skill-dokumen {
@@ -1414,6 +1503,15 @@ textarea:focus {
 
   .skill-aksi .btn {
     flex: 1 1 auto;
+  }
+
+  .file-terpilih {
+    flex-wrap: wrap;
+    padding: 10px 12px;
+  }
+
+  .file-terpilih-status {
+    margin-left: 54px;
   }
 
   .skill-fm-baris {

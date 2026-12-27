@@ -117,17 +117,38 @@
       </div>
 
       <div class="materi-stack">
+        <article class="card skill-card card-transparan">
+          <h3>Lampiran File</h3>
+          <p class="skill-desc">Unggah file skill.md terbaru untuk memperbarui materi panduan secara otomatis.</p>
+          <div class="field field-file-skill">
+            <label for="inputNamaFileSkill">File terpilih</label>
+            <input type="text" id="inputNamaFileSkill" class="file-skill-nama" readonly placeholder="Belum ada file dipilih" aria-live="polite">
+          </div>
+          <div class="skill-aksi">
+            <label class="btn btn-primary btn-kecil" style="margin:0; cursor:pointer;">
+              Update skill.md
+              <input type="file" id="inputUploadSkill" accept=".md" hidden>
+            </label>
+          </div>
+          <div class="file-terpilih" id="fileTerpilih" hidden aria-live="polite">
+            <div class="file-terpilih-ikon" aria-hidden="true">MD</div>
+            <div class="file-terpilih-info">
+              <p class="file-terpilih-nama" id="fileTerpilihNama"></p>
+              <p class="file-terpilih-meta" id="fileTerpilihMeta"></p>
+            </div>
+            <span class="file-terpilih-status" id="fileTerpilihStatus"></span>
+          </div>
+        </article>
+
         <article class="card skill-card" id="kartuMateriSkill">
           <h3>Materi Skill Saya</h3>
           <p class="skill-desc">Seluruh isi skill.md tersedia di bawah. Blok kode panjang bisa dibuka per berkas dan disalin.</p>
           <div class="skill-meta" aria-label="Detail materi skill">
             <span class="skill-chip">skill.md</span>
-            <span class="skill-chip">13 berkas kode</span>
-            <span class="skill-chip">15 blok kode</span>
           </div>
           <div class="skill-aksi">
             <button type="button" class="btn btn-primary btn-kecil" id="btnMateriSkill" aria-expanded="false" aria-controls="skillDokumen">Baca Materi Skill</button>
-            <a class="btn btn-ghost btn-kecil" href="skill.md" download="skill.md">Unduh skill.md</a>
+            <a class="btn btn-ghost btn-kecil" id="btnUnduhSkill" href="skill.md" download="skill.md">Unduh skill.md</a>
           </div>
           <div class="skill-dokumen" id="skillDokumen" hidden></div>
         </article>
